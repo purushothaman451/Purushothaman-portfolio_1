@@ -13,6 +13,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    send_from_directory,
     session,
     url_for,
 )
@@ -37,8 +38,12 @@ from models import (
 
 load_dotenv()
 
+IS_VERCEL = os.environ.get("VERCEL") == "1"
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_FOLDER = (
+    "/tmp/uploads" if IS_VERCEL else os.path.join(BASE_DIR, "static", "uploads")
+)
+
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 PORTFOLIO_PROFILE = {
@@ -246,14 +251,21 @@ def validate_csrf_token() -> None:
 
 def create_app(test_config: dict | None = None) -> Flask:
     """Application factory for the Portfolio web application."""
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        instance_path="/tmp" if IS_VERCEL else None,
+    )
 
-    default_db_path = os.path.join(BASE_DIR, "portfolio.db")
+    default_db_path = (
+        "/tmp/portfolio.db" if IS_VERCEL else os.path.join(BASE_DIR, "portfolio.db")
+    )
+    database_url = os.environ.get("DATABASE_URL")
+    if database_url and database_url.startswith("postgres://"):
+        database_url = database_url.replace("postgres://", "postgresql://", 1)
+
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-secret-key-change-in-production"),
-        SQLALCHEMY_DATABASE_URI=os.environ.get(
-            "DATABASE_URL", f"sqlite:///{default_db_path}"
-        ),
+        SQLALCHEMY_DATABASE_URI=database_url or f"sqlite:///{default_db_path}",
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
         UPLOAD_FOLDER=UPLOAD_FOLDER,
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,
@@ -285,6 +297,13 @@ def create_app(test_config: dict | None = None) -> Flask:
     with app.app_context():
         db.create_all()
         seed_initial_data()
+
+    @app.route("/static/uploads/<path:filename>")
+    def uploaded_file(filename: str):
+        local_static_uploads = os.path.join(BASE_DIR, "static", "uploads")
+        if IS_VERCEL and os.path.isfile(os.path.join(UPLOAD_FOLDER, filename)):
+            return send_from_directory(UPLOAD_FOLDER, filename)
+        return send_from_directory(local_static_uploads, filename)
 
     @app.errorhandler(413)
     def file_too_large(_error):
