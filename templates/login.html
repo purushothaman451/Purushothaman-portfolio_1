@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="auth-page">
+  <!-- AUTH HEADER -->
   <header class="site-header">
     <nav class="container nav-bar" aria-label="Auth Navigation">
       <a href="{{ url_for('index') }}" class="brand-logo">
@@ -31,6 +32,7 @@
     </nav>
   </header>
 
+  <!-- LOGIN CARD -->
   <main class="auth-main">
     <div class="auth-card">
       <div class="auth-header">
@@ -57,30 +59,14 @@
 
         <div class="form-group">
           <label for="username">Username</label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            required
-            autocomplete="username"
-            placeholder="Enter admin username"
-          >
+          <input type="text" id="username" name="username" required autocomplete="username" placeholder="Enter admin username">
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-input-wrap">
-            <input
-              type="password"
-              id="password"
-              name="password"
-              required
-              autocomplete="current-password"
-              placeholder="Enter admin password"
-            >
-            <button type="button" class="toggle-password-btn" id="toggle-password-btn" aria-label="Show password">
-              Show
-            </button>
+            <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="Enter admin password">
+            <button type="button" class="toggle-password-btn" id="toggle-password-btn" aria-label="Show password">Show</button>
           </div>
         </div>
 

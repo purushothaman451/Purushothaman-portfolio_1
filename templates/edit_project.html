@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="admin-page">
+  <!-- HEADER -->
   <header class="site-header">
     <nav class="container nav-bar" aria-label="Edit Project Navigation">
       <a href="{{ url_for('admin_dashboard') }}" class="brand-logo">
@@ -33,6 +34,7 @@
   </header>
 
   <main class="container edit-main">
+    <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flash-stack" aria-live="polite">
@@ -46,6 +48,7 @@
       {% endif %}
     {% endwith %}
 
+    <!-- EDIT PROJECT FORM -->
     <section class="panel-card edit-panel">
       <div class="panel-header">
         <span class="section-kicker">Project #{{ project.id }}</span>
@@ -53,51 +56,24 @@
         <p>Modify project details, Live/GitHub URLs, or upload a new thumbnail (existing thumbnail is preserved if left empty).</p>
       </div>
 
-      <form
-        action="{{ url_for('edit_project', project_id=project.id) }}"
-        method="POST"
-        enctype="multipart/form-data"
-        class="admin-form js-validate-project-form"
-        novalidate
-      >
+      <form action="{{ url_for('edit_project', project_id=project.id) }}" method="POST" enctype="multipart/form-data" class="admin-form js-validate-project-form" novalidate>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-row-2">
           <div class="form-group">
             <label for="edit-title">Project Title <span class="req">*</span></label>
-            <input
-              type="text"
-              id="edit-title"
-              name="title"
-              required
-              maxlength="150"
-              value="{{ project.title }}"
-            >
+            <input type="text" id="edit-title" name="title" required maxlength="150" value="{{ project.title }}">
           </div>
 
           <div class="form-group">
             <label for="edit-subtitle">Role / Subtitle</label>
-            <input
-              type="text"
-              id="edit-subtitle"
-              name="subtitle"
-              maxlength="200"
-              value="{{ project.subtitle or '' }}"
-              placeholder="Optional role or timeline"
-            >
+            <input type="text" id="edit-subtitle" name="subtitle" maxlength="200" value="{{ project.subtitle or '' }}" placeholder="Optional role or timeline">
           </div>
         </div>
 
         <div class="form-group">
           <label for="edit-tech">Tech Stack (comma-separated) <span class="req">*</span></label>
-          <input
-            type="text"
-            id="edit-tech"
-            name="tech_stack"
-            required
-            maxlength="300"
-            value="{{ project.tech_stack }}"
-          >
+          <input type="text" id="edit-tech" name="tech_stack" required maxlength="300" value="{{ project.tech_stack }}">
         </div>
 
         <div class="form-group">
@@ -108,50 +84,24 @@
         <div class="form-row-2">
           <div class="form-group">
             <label for="edit-live-url">Live Demo URL</label>
-            <input
-              type="url"
-              id="edit-live-url"
-              name="live_url"
-              maxlength="500"
-              value="{{ project.live_url or '' }}"
-              placeholder="https://your-demo-url.com"
-            >
+            <input type="url" id="edit-live-url" name="live_url" maxlength="500" value="{{ project.live_url or '' }}" placeholder="https://your-demo-url.com">
           </div>
 
           <div class="form-group">
             <label for="edit-github-url">GitHub Repository URL</label>
-            <input
-              type="url"
-              id="edit-github-url"
-              name="github_url"
-              maxlength="500"
-              value="{{ project.github_url or '' }}"
-              placeholder="https://github.com/username/repo"
-            >
+            <input type="url" id="edit-github-url" name="github_url" maxlength="500" value="{{ project.github_url or '' }}" placeholder="https://github.com/username/repo">
           </div>
         </div>
 
         <div class="edit-image-grid">
           <div class="current-image-box">
             <span class="field-caption">Current / Preview Thumbnail</span>
-            <img
-              id="edit-image-preview"
-              src="{{ url_for('static', filename=project.image_static_path) }}"
-              alt="{{ project.title }} current thumbnail"
-              class="edit-preview-img"
-            >
+            <img id="edit-image-preview" src="{{ url_for('static', filename=project.image_static_path) }}" alt="{{ project.title }} current thumbnail" class="edit-preview-img">
           </div>
 
           <div class="form-group">
             <label for="edit-image">Replace Thumbnail (PNG, JPG, JPEG, WEBP &bull; max 5 MB)</label>
-            <input
-              type="file"
-              id="edit-image"
-              name="image"
-              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-              class="file-input js-image-preview-input"
-              data-preview-target="edit-image-preview"
-            >
+            <input type="file" id="edit-image" name="image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="file-input js-image-preview-input" data-preview-target="edit-image-preview">
             <p class="help-text">Leave blank to keep the existing thumbnail.</p>
 
             {% if project.image_filename %}

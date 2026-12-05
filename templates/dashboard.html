@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="admin-page">
+  <!-- ADMIN HEADER -->
   <header class="site-header">
     <nav class="container nav-bar" aria-label="Admin Navigation">
       <a href="{{ url_for('admin_dashboard') }}" class="brand-logo">
@@ -37,6 +38,7 @@
   </header>
 
   <main class="container admin-main">
+    <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="flash-stack" aria-live="polite">
@@ -50,6 +52,7 @@
       {% endif %}
     {% endwith %}
 
+    <!-- SUMMARY STATS BAR -->
     <section class="admin-hero-bar">
       <div>
         <span class="section-kicker">Signed in as {{ current_user.username }}</span>
@@ -76,22 +79,16 @@
     </section>
 
     <div class="admin-workspace-grid">
-      <!-- Left Column: Add Project & Profile Photo Updater -->
+      <!-- SIDEBAR: ADD PROJECT & PROFILE PHOTO -->
       <div class="admin-sidebar-col">
-        <!-- Add New Project Form -->
+        <!-- ADD PROJECT FORM -->
         <section class="panel-card">
           <div class="panel-header">
             <h2>Add New Project</h2>
             <p>Publish a new project directly to your portfolio.</p>
           </div>
 
-          <form
-            action="{{ url_for('add_project') }}"
-            method="POST"
-            enctype="multipart/form-data"
-            class="admin-form js-validate-project-form"
-            novalidate
-          >
+          <form action="{{ url_for('add_project') }}" method="POST" enctype="multipart/form-data" class="admin-form js-validate-project-form" novalidate>
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="form-group">
@@ -127,14 +124,7 @@
 
             <div class="form-group">
               <label for="add-image">Project Thumbnail (PNG, JPG, JPEG, WEBP &bull; max 5 MB)</label>
-              <input
-                type="file"
-                id="add-image"
-                name="image"
-                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                class="file-input js-image-preview-input"
-                data-preview-target="add-image-preview"
-              >
+              <input type="file" id="add-image" name="image" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="file-input js-image-preview-input" data-preview-target="add-image-preview">
               <div class="image-preview-box hidden" id="add-image-preview-wrap">
                 <img id="add-image-preview" src="" alt="New project thumbnail preview">
               </div>
@@ -144,7 +134,7 @@
           </form>
         </section>
 
-        <!-- Profile Photo Quick Setting -->
+        <!-- HERO PROFILE PHOTO UPDATER -->
         <section class="panel-card">
           <div class="panel-header">
             <h2>Hero Profile Photo</h2>
@@ -152,12 +142,7 @@
           </div>
 
           <div class="profile-preview-row">
-            <img
-              id="profile-photo-preview"
-              src="{{ url_for('static', filename=profile_image_path) }}"
-              alt="Current profile photo"
-              class="admin-profile-thumb"
-            >
+            <img id="profile-photo-preview" src="{{ url_for('static', filename=profile_image_path) }}" alt="Current profile photo" class="admin-profile-thumb">
             <div class="profile-preview-meta">
               <span class="badge-status">{{ 'Custom Photo Active' if has_custom_profile_photo else 'Default Avatar' }}</span>
               <small>Recommended: square portrait (PNG, JPG, WEBP).</small>
@@ -170,20 +155,10 @@
 
             <div class="form-group">
               <label for="profile-photo-input">Choose New Photo</label>
-              <input
-                type="file"
-                id="profile-photo-input"
-                name="profile_photo"
-                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
-                class="file-input js-image-preview-input"
-                data-preview-target="profile-photo-preview"
-                required
-              >
+              <input type="file" id="profile-photo-input" name="profile_photo" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="file-input js-image-preview-input" data-preview-target="profile-photo-preview" required>
             </div>
 
-            <div class="btn-group-row">
-              <button type="submit" class="btn btn-primary">Upload Photo</button>
-            </div>
+            <button type="submit" class="btn btn-primary">Upload Photo</button>
           </form>
 
           {% if has_custom_profile_photo %}
@@ -196,25 +171,20 @@
         </section>
       </div>
 
-      <!-- Right Column: Existing Projects & Visitor Messages -->
+      <!-- MAIN COLUMN: EXISTING PROJECTS & MESSAGES -->
       <div class="admin-main-col">
+        <!-- EXISTING PROJECTS LIST -->
         <section class="panel-card">
-          <div class="panel-header panel-header-flex">
-            <div>
-              <h2>Existing Projects ({{ projects|length }})</h2>
-              <p>Edit details, update Live/GitHub URLs, swap thumbnails, or remove entries.</p>
-            </div>
+          <div class="panel-header">
+            <h2>Existing Projects ({{ projects|length }})</h2>
+            <p>Edit details, update Live/GitHub URLs, swap thumbnails, or remove entries.</p>
           </div>
 
           {% if projects %}
             <div class="admin-projects-list">
               {% for project in projects %}
                 <article class="admin-project-row">
-                  <img
-                    src="{{ url_for('static', filename=project.image_static_path) }}"
-                    alt="{{ project.title }} thumbnail"
-                    class="admin-project-thumb"
-                  >
+                  <img src="{{ url_for('static', filename=project.image_static_path) }}" alt="{{ project.title }} thumbnail" class="admin-project-thumb">
 
                   <div class="admin-project-info">
                     <div class="admin-project-heading">
@@ -232,17 +202,13 @@
 
                     <div class="admin-project-links">
                       {% if project.live_url %}
-                        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">
-                          Live Demo &#8599;
-                        </a>
+                        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">Live Demo &#8599;</a>
                       {% else %}
                         <span class="link-pill link-pill-muted">No Live URL</span>
                       {% endif %}
 
                       {% if project.github_url %}
-                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">
-                          GitHub &#8599;
-                        </a>
+                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">GitHub &#8599;</a>
                       {% else %}
                         <span class="link-pill link-pill-muted">No GitHub URL</span>
                       {% endif %}
@@ -250,15 +216,8 @@
                   </div>
 
                   <div class="admin-project-actions">
-                    <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn btn-sm btn-secondary">
-                      Edit
-                    </a>
-                    <form
-                      action="{{ url_for('delete_project', project_id=project.id) }}"
-                      method="POST"
-                      class="inline-form js-delete-form"
-                      data-project-title="{{ project.title }}"
-                    >
+                    <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn btn-sm btn-secondary">Edit</a>
+                    <form action="{{ url_for('delete_project', project_id=project.id) }}" method="POST" class="inline-form js-delete-form" data-project-title="{{ project.title }}">
                       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                       <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
@@ -273,7 +232,7 @@
           {% endif %}
         </section>
 
-        <!-- Visitor Messages -->
+        <!-- VISITOR MESSAGES -->
         <section class="panel-card">
           <div class="panel-header">
             <h2>Visitor Messages ({{ messages|length }})</h2>
@@ -310,7 +269,7 @@
     </div>
   </main>
 
-  <!-- Delete Confirmation Modal -->
+  <!-- DELETE CONFIRMATION MODAL -->
   <div class="modal-backdrop hidden" id="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
     <div class="modal-dialog modal-dialog-sm">
       <div class="modal-content">

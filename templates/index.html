@@ -13,6 +13,7 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
+  <!-- NAVIGATION HEADER -->
   <header class="site-header" id="top">
     <nav class="container nav-bar" aria-label="Primary Navigation">
       <a href="#main-content" class="brand-logo">
@@ -53,6 +54,7 @@
   </header>
 
   <main id="main-content">
+    <!-- FLASH MESSAGES -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="container flash-stack" aria-live="polite">
@@ -66,18 +68,19 @@
       {% endif %}
     {% endwith %}
 
-    <!-- Hero Section -->
+    <!-- HERO SECTION -->
     <section class="hero-section">
       <div class="container hero-grid">
         <div class="hero-content">
-          <!-- <div class="status-pill"> -->
-            <!-- <span class="status-dot" aria-hidden="true"></span> -->
-            <!-- <span>Open to Full-Stack &amp; AI/ML Opportunities</span> -->
-          <!-- </div> -->
+          <!-- Optional availability badge: uncomment if needed
+          <div class="status-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>Open to Full-Stack &amp; AI/ML Opportunities</span>
+          </div>
+          -->
 
           <h1 class="hero-title">{{ profile.name }}</h1>
           <p class="hero-role">{{ profile.role }}</p>
-
           <p class="hero-lead">
             Building data-driven web platforms, scalable Flask APIs, and applied computer vision systems — from 94%-accuracy real-time CV pipelines to cloud-deployed institutional apps.
           </p>
@@ -129,11 +132,7 @@
 
         <aside class="hero-profile-card" aria-label="Developer Snapshot">
           <div class="avatar-frame">
-            <img
-              src="{{ url_for('static', filename=profile_image_path) }}"
-              alt="{{ profile.name }} profile photo"
-              class="hero-avatar"
-            >
+            <img src="{{ url_for('static', filename=profile_image_path) }}" alt="{{ profile.name }} profile photo" class="hero-avatar">
           </div>
           <div class="snapshot-metrics">
             <div class="metric-tile">
@@ -157,11 +156,10 @@
       </div>
     </section>
 
-    <!-- About Section -->
+    <!-- ABOUT SECTION -->
     <section class="section" id="about">
       <div class="container">
         <div class="section-header">
-          <!-- <span class="section-kicker">01 // Professional Summary</span> -->
           <h2 class="section-title">About Me</h2>
         </div>
 
@@ -170,7 +168,7 @@
             <p>{{ profile.summary }}</p>
             <div class="about-meta-row">
               <div class="meta-badge">
-                <strong>Focus Areas:</strong> Full-Stack Web Engineering, DevOps  &amp; Cloud Engineer 
+                <strong>Focus Areas:</strong> Full-Stack Web Engineering, DevOps &amp; Cloud Engineer
               </div>
               <div class="meta-badge">
                 <strong>Leadership:</strong> Smart India Hackathon Team Captain
@@ -181,11 +179,10 @@
       </div>
     </section>
 
-    <!-- Technical Skills Section -->
+    <!-- SKILLS SECTION -->
     <section class="section section-alt" id="skills">
       <div class="container">
         <div class="section-header">
-          <!-- <span class="section-kicker">02 // Technical Arsenal</span> -->
           <h2 class="section-title">Skills &amp; Technologies</h2>
         </div>
 
@@ -212,11 +209,10 @@
       </div>
     </section>
 
-    <!-- Experience Section -->
+    <!-- EXPERIENCE SECTION -->
     <section class="section" id="experience">
       <div class="container">
         <div class="section-header">
-          <!-- <span class="section-kicker">03 // Industry Experience</span> -->
           <h2 class="section-title">Experience</h2>
         </div>
 
@@ -247,24 +243,17 @@
       </div>
     </section>
 
-    <!-- Projects Section (Database-Driven) -->
+    <!-- PROJECTS SECTION (Database-Driven) -->
     <section class="section section-alt" id="projects">
       <div class="container">
         <div class="section-header projects-header-row">
           <div>
-            <!-- <span class="section-kicker">04 // Featured Work</span> -->
             <h2 class="section-title">Projects</h2>
           </div>
 
           <div class="projects-controls">
             <label for="project-search" class="sr-only">Search projects</label>
-            <input
-              type="search"
-              id="project-search"
-              class="search-input"
-              placeholder="Search title or tech..."
-              aria-label="Filter projects by keyword"
-            >
+            <input type="search" id="project-search" class="search-input" placeholder="Search title or tech..." aria-label="Filter projects by keyword">
           </div>
         </div>
 
@@ -291,15 +280,8 @@
                 data-tags='{{ project.tech_list|tojson }}'
               >
                 <div class="project-thumb-wrap">
-                  <img
-                    src="{{ url_for('static', filename=project.image_static_path) }}"
-                    alt="{{ project.title }} thumbnail"
-                    class="project-thumb"
-                    loading="lazy"
-                  >
-                  <button type="button" class="thumb-preview-btn js-open-project-modal" aria-label="Preview {{ project.title }}">
-                    Quick View
-                  </button>
+                  <img src="{{ url_for('static', filename=project.image_static_path) }}" alt="{{ project.title }} thumbnail" class="project-thumb" loading="lazy">
+                  <button type="button" class="thumb-preview-btn js-open-project-modal" aria-label="Preview {{ project.title }}">Quick View</button>
                 </div>
 
                 <div class="project-body">
@@ -324,23 +306,18 @@
                 <div class="project-footer">
                   <div class="project-links">
                     {% if project.live_url %}
-                      <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">
-                        Live Demo
-                      </a>
+                      <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary">Live Demo</a>
                     {% endif %}
                     {% if project.github_url %}
-                      <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">
-                        GitHub
-                      </a>
+                      <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-secondary">GitHub</a>
                     {% endif %}
                   </div>
-                  <button type="button" class="btn-text js-open-project-modal">
-                    Details &rarr;
-                  </button>
+                  <button type="button" class="btn-text js-open-project-modal">Details &rarr;</button>
                 </div>
               </article>
             {% endfor %}
           </div>
+
           <p class="empty-filter-msg hidden" id="empty-filter-msg">
             No projects match your current filter. <button type="button" class="btn-link" id="reset-filters-btn">Reset filters</button>
           </p>
@@ -352,11 +329,10 @@
       </div>
     </section>
 
-    <!-- Education, Achievements & Languages Section -->
+    <!-- EDUCATION, CERTIFICATIONS & LANGUAGES SECTION -->
     <section class="section" id="education">
       <div class="container">
         <div class="section-header">
-          <!-- <span class="section-kicker">05 // Credentials &amp; Background</span> -->
           <h2 class="section-title">Education, Certifications &amp; Languages</h2>
         </div>
 
@@ -405,11 +381,10 @@
       </div>
     </section>
 
-    <!-- Contact Section -->
+    <!-- CONTACT SECTION -->
     <section class="section section-alt" id="contact">
       <div class="container">
         <div class="section-header">
-          <!-- <span class="section-kicker">06 // Get In Touch</span> -->
           <h2 class="section-title">Contact Me</h2>
         </div>
 
@@ -469,7 +444,6 @@
             </div>
 
             <div class="form-feedback hidden" id="contact-feedback" role="status"></div>
-
             <button type="submit" class="btn btn-primary btn-full" id="contact-submit-btn">Send Message</button>
           </form>
         </div>
@@ -477,9 +451,9 @@
     </section>
   </main>
 
+  <!-- FOOTER -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <!--   -->
       <div class="footer-links">
         <a href="#main-content">Back to top</a>
         <a href="{{ url_for('admin_root') }}">Admin Portal</a>
@@ -487,7 +461,7 @@
     </div>
   </footer>
 
-  <!-- Project Preview Modal -->
+  <!-- PROJECT PREVIEW MODAL -->
   <div class="modal-backdrop hidden" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
     <div class="modal-dialog">
       <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>

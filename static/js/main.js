@@ -1,93 +1,97 @@
-(function () {
-  "use strict";
+document.addEventListener("DOMContentLoaded", () => {
+  initThemeToggle();
+  initMobileMenu();
+  initFlashDismiss();
+  initPasswordToggle();
+  initProjectFilters();
+  initProjectModal();
+  initContactForm();
+  initImagePreviews();
+  initProjectFormValidation();
+  initDeleteConfirmation();
+});
 
+// 1. Light / Dark theme switcher saved in localStorage
+function initThemeToggle() {
   const root = document.documentElement;
-  const THEME_KEY = "portfolio-theme";
-
-  /* ------------------------------------------------------------------------
-     Theme Switcher (Persisted in localStorage)
-     ------------------------------------------------------------------------ */
-  const savedTheme = localStorage.getItem(THEME_KEY);
+  const savedTheme = localStorage.getItem("portfolio-theme");
   if (savedTheme === "light" || savedTheme === "dark") {
     root.setAttribute("data-theme", savedTheme);
   }
 
-  const themeToggleBtn = document.getElementById("theme-toggle");
-  if (themeToggleBtn) {
-    themeToggleBtn.addEventListener("click", () => {
-      const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", nextTheme);
-      localStorage.setItem(THEME_KEY, nextTheme);
+  const toggleBtn = document.querySelector("#theme-toggle");
+  if (!toggleBtn) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", nextTheme);
+    localStorage.setItem("portfolio-theme", nextTheme);
+  });
+}
+
+// 2. Mobile navigation drawer toggle
+function initMobileMenu() {
+  const toggleBtn = document.querySelector("#nav-toggle");
+  const navLinks = document.querySelector("#nav-links");
+  if (!toggleBtn || !navLinks) return;
+
+  toggleBtn.addEventListener("click", () => {
+    const isOpen = navLinks.classList.toggle("open");
+    toggleBtn.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  navLinks.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      toggleBtn.setAttribute("aria-expanded", "false");
     });
-  }
+  });
+}
 
-  /* ------------------------------------------------------------------------
-     Mobile Navigation Drawer
-     ------------------------------------------------------------------------ */
-  const navToggleBtn = document.getElementById("nav-toggle");
-  const navLinks = document.getElementById("nav-links");
-
-  if (navToggleBtn && navLinks) {
-    navToggleBtn.addEventListener("click", () => {
-      const isOpen = navLinks.classList.toggle("open");
-      navToggleBtn.setAttribute("aria-expanded", String(isOpen));
-    });
-
-    navLinks.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("open");
-        navToggleBtn.setAttribute("aria-expanded", "false");
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Flash Alert Dismissal
-     ------------------------------------------------------------------------ */
+// 3. Dismissible flash notification banners
+function initFlashDismiss() {
   document.querySelectorAll(".flash-close").forEach((btn) => {
     btn.addEventListener("click", () => {
       const alertBox = btn.closest(".flash-alert");
-      if (alertBox) {
-        alertBox.remove();
-      }
+      if (alertBox) alertBox.remove();
     });
   });
+}
 
-  /* ------------------------------------------------------------------------
-     Password Visibility Toggle (Admin Login)
-     ------------------------------------------------------------------------ */
-  const togglePwdBtn = document.getElementById("toggle-password-btn");
-  const passwordInput = document.getElementById("password");
-  if (togglePwdBtn && passwordInput) {
-    togglePwdBtn.addEventListener("click", () => {
-      const isHidden = passwordInput.type === "password";
-      passwordInput.type = isHidden ? "text" : "password";
-      togglePwdBtn.textContent = isHidden ? "Hide" : "Show";
-    });
-  }
+// 4. Show / hide password button on the login page
+function initPasswordToggle() {
+  const toggleBtn = document.querySelector("#toggle-password-btn");
+  const passwordInput = document.querySelector("#password");
+  if (!toggleBtn || !passwordInput) return;
 
-  /* ------------------------------------------------------------------------
-     Project Filtering & Live Search (Public Portfolio)
-     ------------------------------------------------------------------------ */
+  toggleBtn.addEventListener("click", () => {
+    const isHidden = passwordInput.type === "password";
+    passwordInput.type = isHidden ? "text" : "password";
+    toggleBtn.textContent = isHidden ? "Hide" : "Show";
+  });
+}
+
+// 5. Filter projects by tech stack tag or search text
+function initProjectFilters() {
   const filterButtons = document.querySelectorAll(".filter-btn");
-  const projectSearch = document.getElementById("project-search");
+  const searchInput = document.querySelector("#project-search");
   const projectCards = document.querySelectorAll("#projects-grid .project-card");
-  const emptyFilterMsg = document.getElementById("empty-filter-msg");
-  const resetFiltersBtn = document.getElementById("reset-filters-btn");
+  const emptyMessage = document.querySelector("#empty-filter-msg");
+  const resetBtn = document.querySelector("#reset-filters-btn");
 
-  let activeTechFilter = "all";
-  let searchQuery = "";
+  if (!projectCards.length) return;
 
-  function applyProjectFilters() {
-    if (!projectCards.length) return;
+  let activeTag = "all";
+  let searchText = "";
+
+  function updateVisibleProjects() {
     let visibleCount = 0;
 
     projectCards.forEach((card) => {
-      const techList = (card.dataset.tech || "").split(",").map((t) => t.trim());
+      const tags = (card.dataset.tech || "").split(",").map((t) => t.trim());
       const searchable = card.dataset.search || "";
-
-      const matchesTag = activeTechFilter === "all" || techList.includes(activeTechFilter);
-      const matchesSearch = !searchQuery || searchable.includes(searchQuery);
+      const matchesTag = activeTag === "all" || tags.includes(activeTag);
+      const matchesSearch = !searchText || searchable.includes(searchText);
 
       if (matchesTag && matchesSearch) {
         card.classList.remove("hidden");
@@ -97,8 +101,8 @@
       }
     });
 
-    if (emptyFilterMsg) {
-      emptyFilterMsg.classList.toggle("hidden", visibleCount > 0);
+    if (emptyMessage) {
+      emptyMessage.classList.toggle("hidden", visibleCount > 0);
     }
   }
 
@@ -106,235 +110,202 @@
     btn.addEventListener("click", () => {
       filterButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      activeTechFilter = (btn.dataset.filter || "all").toLowerCase();
-      applyProjectFilters();
+      activeTag = (btn.dataset.filter || "all").toLowerCase();
+      updateVisibleProjects();
     });
   });
 
-  if (projectSearch) {
-    projectSearch.addEventListener("input", (event) => {
-      searchQuery = event.target.value.trim().toLowerCase();
-      applyProjectFilters();
+  if (searchInput) {
+    searchInput.addEventListener("input", (event) => {
+      searchText = event.target.value.trim().toLowerCase();
+      updateVisibleProjects();
     });
   }
 
-  if (resetFiltersBtn) {
-    resetFiltersBtn.addEventListener("click", () => {
-      activeTechFilter = "all";
-      searchQuery = "";
-      if (projectSearch) projectSearch.value = "";
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      activeTag = "all";
+      searchText = "";
+      if (searchInput) searchInput.value = "";
       filterButtons.forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
-      applyProjectFilters();
+      updateVisibleProjects();
     });
   }
+}
 
-  /* ------------------------------------------------------------------------
-     Project Preview Modal (Public Portfolio)
-     ------------------------------------------------------------------------ */
-  const projectModal = document.getElementById("project-modal");
-  const modalCloseBtn = document.getElementById("modal-close-btn");
+// 6. Project detail preview modal
+function initProjectModal() {
+  const modal = document.querySelector("#project-modal");
+  const closeBtn = document.querySelector("#modal-close-btn");
+  if (!modal) return;
 
-  function closeProjectModal() {
-    if (!projectModal) return;
-    projectModal.classList.add("hidden");
+  function closeModal() {
+    modal.classList.add("hidden");
     document.body.style.overflow = "";
   }
 
-  function openProjectModal(card) {
-    if (!projectModal || !card) return;
-    const titleEl = document.getElementById("modal-project-title");
-    const subtitleEl = document.getElementById("modal-project-subtitle");
-    const imageEl = document.getElementById("modal-project-image");
-    const tagsEl = document.getElementById("modal-project-tags");
-    const bulletsEl = document.getElementById("modal-project-bullets");
-    const linksEl = document.getElementById("modal-project-links");
+  function openModal(card) {
+    const titleEl = document.querySelector("#modal-project-title");
+    const subtitleEl = document.querySelector("#modal-project-subtitle");
+    const imageEl = document.querySelector("#modal-project-image");
+    const tagsEl = document.querySelector("#modal-project-tags");
+    const bulletsEl = document.querySelector("#modal-project-bullets");
+    const linksEl = document.querySelector("#modal-project-links");
 
     titleEl.textContent = card.dataset.title || "";
     imageEl.src = card.dataset.image || "";
     imageEl.alt = (card.dataset.title || "Project") + " preview";
 
-    const subtitle = card.dataset.subtitle || "";
-    if (subtitle) {
-      subtitleEl.textContent = subtitle;
+    if (card.dataset.subtitle) {
+      subtitleEl.textContent = card.dataset.subtitle;
       subtitleEl.classList.remove("hidden");
     } else {
       subtitleEl.classList.add("hidden");
     }
 
     tagsEl.innerHTML = "";
-    try {
-      const tags = JSON.parse(card.dataset.tags || "[]");
-      tags.forEach((tag) => {
-        const span = document.createElement("span");
-        span.className = "tech-badge tech-badge-sm";
-        span.textContent = tag;
-        tagsEl.appendChild(span);
-      });
-    } catch (_err) {
-      // Ignore malformed dataset JSON
-    }
+    const tags = safeJsonParse(card.dataset.tags, []);
+    tags.forEach((tag) => {
+      const badge = document.createElement("span");
+      badge.className = "tech-badge tech-badge-sm";
+      badge.textContent = tag;
+      tagsEl.appendChild(badge);
+    });
 
     bulletsEl.innerHTML = "";
-    try {
-      const bullets = JSON.parse(card.dataset.bullets || "[]");
-      bullets.forEach((line) => {
-        const li = document.createElement("li");
-        li.textContent = line;
-        bulletsEl.appendChild(li);
-      });
-    } catch (_err) {
-      // Ignore malformed dataset JSON
-    }
+    const bullets = safeJsonParse(card.dataset.bullets, []);
+    bullets.forEach((text) => {
+      const item = document.createElement("li");
+      item.textContent = text;
+      bulletsEl.appendChild(item);
+    });
 
     linksEl.innerHTML = "";
     if (card.dataset.live) {
-      const liveAnchor = document.createElement("a");
-      liveAnchor.href = card.dataset.live;
-      liveAnchor.target = "_blank";
-      liveAnchor.rel = "noopener noreferrer";
-      liveAnchor.className = "btn btn-primary btn-sm";
-      liveAnchor.textContent = "Open Live Demo";
-      linksEl.appendChild(liveAnchor);
+      linksEl.appendChild(createLinkButton(card.dataset.live, "Open Live Demo", "btn btn-primary btn-sm"));
     }
     if (card.dataset.github) {
-      const ghAnchor = document.createElement("a");
-      ghAnchor.href = card.dataset.github;
-      ghAnchor.target = "_blank";
-      ghAnchor.rel = "noopener noreferrer";
-      ghAnchor.className = "btn btn-secondary btn-sm";
-      ghAnchor.textContent = "View GitHub Repo";
-      linksEl.appendChild(ghAnchor);
+      linksEl.appendChild(createLinkButton(card.dataset.github, "View GitHub Repo", "btn btn-secondary btn-sm"));
     }
 
-    projectModal.classList.remove("hidden");
+    modal.classList.remove("hidden");
     document.body.style.overflow = "hidden";
   }
 
   document.querySelectorAll(".js-open-project-modal").forEach((trigger) => {
     trigger.addEventListener("click", () => {
       const card = trigger.closest(".project-card");
-      openProjectModal(card);
+      if (card) openModal(card);
     });
   });
 
-  if (modalCloseBtn) {
-    modalCloseBtn.addEventListener("click", closeProjectModal);
-  }
-  if (projectModal) {
-    projectModal.addEventListener("click", (event) => {
-      if (event.target === projectModal) closeProjectModal();
-    });
-  }
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeModal();
+  });
+}
 
-  /* ------------------------------------------------------------------------
-     Contact Form Validation & Async Submission
-     ------------------------------------------------------------------------ */
-  const contactForm = document.getElementById("contact-form");
-  if (contactForm) {
-    contactForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
+// 7. Contact form validation and JSON submit
+function initContactForm() {
+  const form = document.querySelector("#contact-form");
+  if (!form) return;
 
-      const nameInput = document.getElementById("contact-name");
-      const emailInput = document.getElementById("contact-email");
-      const subjectInput = document.getElementById("contact-subject");
-      const messageInput = document.getElementById("contact-message");
-      const feedbackEl = document.getElementById("contact-feedback");
-      const submitBtn = document.getElementById("contact-submit-btn");
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
-      const errName = document.getElementById("error-contact-name");
-      const errEmail = document.getElementById("error-contact-email");
-      const errMessage = document.getElementById("error-contact-message");
+    const name = document.querySelector("#contact-name").value.trim();
+    const email = document.querySelector("#contact-email").value.trim();
+    const subject = document.querySelector("#contact-subject").value.trim();
+    const message = document.querySelector("#contact-message").value.trim();
 
-      errName.textContent = "";
-      errEmail.textContent = "";
-      errMessage.textContent = "";
-      feedbackEl.className = "form-feedback hidden";
+    const errName = document.querySelector("#error-contact-name");
+    const errEmail = document.querySelector("#error-contact-email");
+    const errMessage = document.querySelector("#error-contact-message");
+    const feedback = document.querySelector("#contact-feedback");
+    const submitBtn = document.querySelector("#contact-submit-btn");
 
-      let valid = true;
-      const nameVal = nameInput.value.trim();
-      const emailVal = emailInput.value.trim();
-      const messageVal = messageInput.value.trim();
+    errName.textContent = "";
+    errEmail.textContent = "";
+    errMessage.textContent = "";
+    feedback.className = "form-feedback hidden";
 
-      if (nameVal.length < 2) {
-        errName.textContent = "Please enter at least 2 characters.";
-        valid = false;
+    let isValid = true;
+    if (name.length < 2) {
+      errName.textContent = "Please enter at least 2 characters.";
+      isValid = false;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errEmail.textContent = "Please enter a valid email address.";
+      isValid = false;
+    }
+    if (message.length < 10) {
+      errMessage.textContent = "Please write a message of at least 10 characters.";
+      isValid = false;
+    }
+    if (!isValid) return;
+
+    const csrfToken = form.querySelector('input[name="csrf_token"]').value;
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
+
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken,
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({ name, email, subject, message }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        feedback.textContent = data.message || "Message sent successfully!";
+        feedback.className = "form-feedback ok";
+        form.reset();
+      } else {
+        feedback.textContent = data.error || "Unable to send message. Please try again.";
+        feedback.className = "form-feedback err";
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        errEmail.textContent = "Please enter a valid email address.";
-        valid = false;
-      }
-      if (messageVal.length < 10) {
-        errMessage.textContent = "Please write a message of at least 10 characters.";
-        valid = false;
-      }
+    } catch (_err) {
+      feedback.textContent = "Network error occurred. Please try again.";
+      feedback.className = "form-feedback err";
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send Message";
+    }
+  });
+}
 
-      if (!valid) return;
-
-      const csrfToken = contactForm.querySelector('input[name="csrf_token"]')?.value || "";
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Sending...";
-
-      try {
-        const response = await fetch(contactForm.action, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-Token": csrfToken,
-            "X-Requested-With": "XMLHttpRequest",
-          },
-          body: JSON.stringify({
-            name: nameVal,
-            email: emailVal,
-            subject: subjectInput.value.trim(),
-            message: messageVal,
-          }),
-        });
-
-        const data = await response.json();
-        if (response.ok && data.ok) {
-          feedbackEl.textContent = data.message || "Message sent successfully!";
-          feedbackEl.className = "form-feedback ok";
-          contactForm.reset();
-        } else {
-          feedbackEl.textContent = data.error || "Unable to send message. Please try again.";
-          feedbackEl.className = "form-feedback err";
-        }
-      } catch (_err) {
-        feedbackEl.textContent = "Network error occurred. Please try again.";
-        feedbackEl.className = "form-feedback err";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Send Message";
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     Admin: Live Image Preview & File Validation
-     ------------------------------------------------------------------------ */
-  const MAX_BYTES = 5 * 1024 * 1024;
-  const ALLOWED_MIME = new Set(["image/png", "image/jpeg", "image/webp"]);
+// 8. Admin live image preview and file checks (PNG, JPG, WEBP <= 5 MB)
+function initImagePreviews() {
+  const maxBytes = 5 * 1024 * 1024;
+  const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
 
   document.querySelectorAll(".js-image-preview-input").forEach((input) => {
     input.addEventListener("change", () => {
       const targetId = input.dataset.previewTarget;
       const previewImg = targetId ? document.getElementById(targetId) : null;
-      const previewWrap = document.getElementById(targetId + "-wrap");
+      const previewWrap = targetId ? document.getElementById(targetId + "-wrap") : null;
+      const file = input.files[0];
 
-      const file = input.files && input.files[0];
       if (!file) {
         if (previewWrap) previewWrap.classList.add("hidden");
         return;
       }
 
-      if (!ALLOWED_MIME.has(file.type)) {
+      if (!allowedTypes.includes(file.type)) {
         alert("Unsupported file format. Please select a PNG, JPG, JPEG, or WEBP image.");
         input.value = "";
         if (previewWrap) previewWrap.classList.add("hidden");
         return;
       }
 
-      if (file.size > MAX_BYTES) {
+      if (file.size > maxBytes) {
         alert("Image file size exceeds the 5 MB limit.");
         input.value = "";
         if (previewWrap) previewWrap.classList.add("hidden");
@@ -351,10 +322,10 @@
       }
     });
   });
+}
 
-  /* ------------------------------------------------------------------------
-     Admin: Client-side Project Form Validation
-     ------------------------------------------------------------------------ */
+// 9. Admin project form required fields & URL validation
+function initProjectFormValidation() {
   document.querySelectorAll(".js-validate-project-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
       const title = form.querySelector('input[name="title"]');
@@ -369,74 +340,83 @@
         return;
       }
 
-      const urlPattern = /^https?:\/\/.+/i;
-      if (liveUrl && liveUrl.value.trim() && !urlPattern.test(liveUrl.value.trim())) {
+      const urlRegex = /^https?:\/\/.+/i;
+      if (liveUrl && liveUrl.value.trim() && !urlRegex.test(liveUrl.value.trim())) {
         event.preventDefault();
         alert("Live Demo URL must start with http:// or https://");
         liveUrl.focus();
         return;
       }
-      if (githubUrl && githubUrl.value.trim() && !urlPattern.test(githubUrl.value.trim())) {
+      if (githubUrl && githubUrl.value.trim() && !urlRegex.test(githubUrl.value.trim())) {
         event.preventDefault();
         alert("GitHub URL must start with http:// or https://");
         githubUrl.focus();
       }
     });
   });
+}
 
-  /* ------------------------------------------------------------------------
-     Admin: Delete Confirmation Modal
-     ------------------------------------------------------------------------ */
-  const deleteModal = document.getElementById("delete-confirm-modal");
-  const deleteCancelBtn = document.getElementById("delete-cancel-btn");
-  const deleteConfirmBtn = document.getElementById("delete-confirm-btn");
-  const deleteMessageEl = document.getElementById("delete-modal-message");
-  let pendingDeleteForm = null;
+// 10. Admin delete confirmation modal
+function initDeleteConfirmation() {
+  const modal = document.querySelector("#delete-confirm-modal");
+  const cancelBtn = document.querySelector("#delete-cancel-btn");
+  const confirmBtn = document.querySelector("#delete-confirm-btn");
+  const messageEl = document.querySelector("#delete-modal-message");
+  let formToSubmit = null;
 
   function closeDeleteModal() {
-    if (!deleteModal) return;
-    deleteModal.classList.add("hidden");
-    pendingDeleteForm = null;
+    if (!modal) return;
+    modal.classList.add("hidden");
+    formToSubmit = null;
   }
 
   document.querySelectorAll(".js-delete-form").forEach((form) => {
     form.addEventListener("submit", (event) => {
-      if (!deleteModal) {
-        if (!confirm("Delete this project permanently?")) {
-          event.preventDefault();
-        }
+      if (!modal) {
+        if (!confirm("Delete this project permanently?")) event.preventDefault();
         return;
       }
       event.preventDefault();
-      pendingDeleteForm = form;
-      const projectTitle = form.dataset.projectTitle || "this project";
-      if (deleteMessageEl) {
-        deleteMessageEl.textContent = `Are you sure you want to delete "${projectTitle}"? Its uploaded thumbnail will also be removed.`;
+      formToSubmit = form;
+      const title = form.dataset.projectTitle || "this project";
+      if (messageEl) {
+        messageEl.textContent = `Are you sure you want to delete "${title}"? Its uploaded thumbnail will also be removed.`;
       }
-      deleteModal.classList.remove("hidden");
+      modal.classList.remove("hidden");
     });
   });
 
-  if (deleteCancelBtn) {
-    deleteCancelBtn.addEventListener("click", closeDeleteModal);
-  }
-  if (deleteConfirmBtn) {
-    deleteConfirmBtn.addEventListener("click", () => {
-      if (pendingDeleteForm) {
-        pendingDeleteForm.submit();
-      }
+  if (cancelBtn) cancelBtn.addEventListener("click", closeDeleteModal);
+  if (confirmBtn) {
+    confirmBtn.addEventListener("click", () => {
+      if (formToSubmit) formToSubmit.submit();
     });
   }
-  if (deleteModal) {
-    deleteModal.addEventListener("click", (event) => {
-      if (event.target === deleteModal) closeDeleteModal();
+  if (modal) {
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeDeleteModal();
     });
   }
-
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      closeProjectModal();
-      closeDeleteModal();
-    }
+    if (event.key === "Escape") closeDeleteModal();
   });
-})();
+}
+
+// Small helpers
+function safeJsonParse(raw, fallback) {
+  try {
+    return JSON.parse(raw || "[]");
+  } catch (_err) {
+    return fallback;
+  }
+}
+
+function createLinkButton(href, label, className) {
+  const anchor = document.createElement("a");
+  anchor.href = href;
+  anchor.target = "_blank";
+  anchor.rel = "noopener noreferrer";
+  anchor.className = className;
+  anchor.textContent = label;
+  return anchor;
+}
