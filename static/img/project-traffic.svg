@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Smart Traffic Management System">
+  <defs>
+    <linearGradient id="tBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1224"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#tBg)"/>
+  <g stroke="#38bdf8" stroke-opacity="0.12" stroke-width="1">
+    <path d="M0 80 H640 M0 160 H640 M0 240 H640 M0 320 H640"/>
+    <path d="M128 0 V400 M256 0 V400 M384 0 V400 M512 0 V400"/>
+  </g>
+  <!-- Road perspective -->
+  <polygon points="210,400 285,120 355,120 430,400" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+  <line x1="320" y1="130" x2="320" y2="390" stroke="#fbbf24" stroke-width="3" stroke-dasharray="16 14"/>
+  <!-- CV Bounding Boxes -->
+  <rect x="235" y="210" width="84" height="62" rx="4" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2.5"/>
+  <rect x="235" y="190" width="76" height="20" rx="3" fill="#38bdf8"/>
+  <text x="242" y="204" font-family="monospace" font-size="11" font-weight="700" fill="#090d16">CAR 0.94</text>
+
+  <rect x="332" y="155" width="66" height="48" rx="4" fill="#34d399" fill-opacity="0.14" stroke="#34d399" stroke-width="2.5"/>
+  <rect x="332" y="135" width="78" height="20" rx="3" fill="#34d399"/>
+  <text x="338" y="149" font-family="monospace" font-size="11" font-weight="700" fill="#090d16">BUS 0.96</text>
+
+  <!-- Telemetry Overlay -->
+  <rect x="32" y="30" width="215" height="84" rx="10" fill="#090d16" fill-opacity="0.86" stroke="#38bdf8" stroke-opacity="0.4"/>
+  <text x="48" y="56" font-family="monospace" font-size="12" fill="#38bdf8">SMART INDIA HACKATHON</text>
+  <text x="48" y="80" font-family="sans-serif" font-size="22" font-weight="800" fill="#f8fafc">94% Accuracy</text>
+  <text x="48" y="100" font-family="monospace" font-size="11" fill="#94a3b8">OpenCV + TensorFlow</text>
+
+  <!-- Traffic Signal Pill -->
+  <rect x="520" y="34" width="84" height="114" rx="14" fill="#090d16" stroke="#475569" stroke-width="2"/>
+  <circle cx="562" cy="60" r="11" fill="#ef4444" fill-opacity="0.35"/>
+  <circle cx="562" cy="91" r="11" fill="#fbbf24" fill-opacity="0.35"/>
+  <circle cx="562" cy="122" r="11" fill="#34d399"/>
+</svg>

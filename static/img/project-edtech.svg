@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Interactive Educational Technology and Games">
+  <defs>
+    <linearGradient id="eBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111029"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#eBg)"/>
+  <!-- Header -->
+  <text x="52" y="64" font-family="sans-serif" font-size="22" font-weight="800" fill="#f8fafc">Math Marathon // 25-Stage Matrix</text>
+  <text x="52" y="88" font-family="monospace" font-size="12" fill="#a5b4fc">Flask &bull; JavaScript &bull; Tailwind CSS &bull; SQLite</text>
+
+  <!-- 5x5 Stage Matrix -->
+  <g font-family="monospace" font-size="13" font-weight="700" text-anchor="middle">
+    <!-- Row 1 -->
+    <rect x="52" y="114" width="54" height="42" rx="8" fill="#34d399"/><text x="79" y="140" fill="#090d16">01</text>
+    <rect x="116" y="114" width="54" height="42" rx="8" fill="#34d399"/><text x="143" y="140" fill="#090d16">02</text>
+    <rect x="180" y="114" width="54" height="42" rx="8" fill="#34d399"/><text x="207" y="140" fill="#090d16">03</text>
+    <rect x="244" y="114" width="54" height="42" rx="8" fill="#34d399"/><text x="271" y="140" fill="#090d16">04</text>
+    <rect x="308" y="114" width="54" height="42" rx="8" fill="#38bdf8"/><text x="335" y="140" fill="#090d16">05</text>
+    <!-- Row 2 -->
+    <rect x="52" y="166" width="54" height="42" rx="8" fill="#312e81" stroke="#6366f1"/><text x="79" y="192" fill="#e0e7ff">06</text>
+    <rect x="116" y="166" width="54" height="42" rx="8" fill="#312e81" stroke="#6366f1"/><text x="143" y="192" fill="#e0e7ff">07</text>
+    <rect x="180" y="166" width="54" height="42" rx="8" fill="#312e81" stroke="#6366f1"/><text x="207" y="192" fill="#e0e7ff">08</text>
+    <rect x="244" y="166" width="54" height="42" rx="8" fill="#312e81" stroke="#6366f1"/><text x="271" y="192" fill="#e0e7ff">09</text>
+    <rect x="308" y="166" width="54" height="42" rx="8" fill="#312e81" stroke="#6366f1"/><text x="335" y="192" fill="#e0e7ff">10</text>
+    <!-- Row 3 -->
+    <rect x="52" y="218" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="79" y="244" fill="#94a3b8">11</text>
+    <rect x="116" y="218" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="143" y="244" fill="#94a3b8">12</text>
+    <rect x="180" y="218" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="207" y="244" fill="#94a3b8">13</text>
+    <rect x="244" y="218" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="271" y="244" fill="#94a3b8">14</text>
+    <rect x="308" y="218" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="335" y="244" fill="#94a3b8">15</text>
+    <!-- Row 4 -->
+    <rect x="52" y="270" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="79" y="296" fill="#94a3b8">16</text>
+    <rect x="116" y="270" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="143" y="296" fill="#94a3b8">17</text>
+    <rect x="180" y="270" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="207" y="296" fill="#94a3b8">18</text>
+    <rect x="244" y="270" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="271" y="296" fill="#94a3b8">19</text>
+    <rect x="308" y="270" width="54" height="42" rx="8" fill="#1e1b4b" stroke="#4338ca"/><text x="335" y="296" fill="#94a3b8">25</text>
+  </g>
+
+  <!-- Modules & Score Panel -->
+  <rect x="392" y="114" width="196" height="198" rx="14" fill="#0f172a" stroke="#818cf8" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="412" y="148" font-family="monospace" font-size="12" fill="#38bdf8">LIVE SCOREBOARD</text>
+  <text x="412" y="186" font-family="sans-serif" font-size="28" font-weight="800" fill="#34d399">980 PTS</text>
+  <rect x="412" y="208" width="156" height="28" rx="6" fill="#1e293b"/>
+  <text x="424" y="226" font-family="sans-serif" font-size="12" fill="#f8fafc">Chemistry Lab</text>
+  <rect x="412" y="246" width="156" height="28" rx="6" fill="#1e293b"/>
+  <text x="424" y="264" font-family="sans-serif" font-size="12" fill="#f8fafc">English Grammar</text>
+</svg>

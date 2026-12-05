@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | {{ profile.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Admin Navigation">
+      <a href="{{ url_for('admin_dashboard') }}" class="brand-logo">
+        <span class="brand-badge">{{ profile.initials }}</span>
+        <span class="brand-text">Admin Dashboard</span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle Light/Dark Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="{{ url_for('index') }}" class="btn btn-sm btn-secondary">View Live Site</a>
+        <form action="{{ url_for('admin_logout') }}" method="POST" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-sm btn-danger-outline">Sign Out</button>
+        </form>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container admin-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss notification">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="admin-hero-bar">
+      <div>
+        <span class="section-kicker">Signed in as {{ current_user.username }}</span>
+        <h1>Portfolio Management</h1>
+      </div>
+      <div class="admin-stats-grid">
+        <div class="stat-pill">
+          <span class="stat-num">{{ stats.total_projects }}</span>
+          <span class="stat-label">Projects</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">{{ stats.live_links }}</span>
+          <span class="stat-label">Live URLs</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">{{ stats.github_links }}</span>
+          <span class="stat-label">GitHub Repos</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-num">{{ stats.messages_count }}</span>
+          <span class="stat-label">Messages</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="admin-workspace-grid">
+      <!-- Left Column: Add Project & Profile Photo Updater -->
+      <div class="admin-sidebar-col">
+        <!-- Add New Project Form -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2>Add New Project</h2>
+            <p>Publish a new project directly to your portfolio.</p>
+          </div>
+
+          <form
+            action="{{ url_for('add_project') }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="admin-form js-validate-project-form"
+            novalidate
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+              <label for="add-title">Project Title <span class="req">*</span></label>
+              <input type="text" id="add-title" name="title" required maxlength="150" placeholder="e.g. AI Resume Analyzer">
+            </div>
+
+            <div class="form-group">
+              <label for="add-subtitle">Role / Subtitle</label>
+              <input type="text" id="add-subtitle" name="subtitle" maxlength="200" placeholder="e.g. Lead Developer | Jan 2026">
+            </div>
+
+            <div class="form-group">
+              <label for="add-tech">Tech Stack (comma-separated) <span class="req">*</span></label>
+              <input type="text" id="add-tech" name="tech_stack" required maxlength="300" placeholder="Python, Flask, SQLite, JavaScript">
+            </div>
+
+            <div class="form-group">
+              <label for="add-description">Description (one bullet point per line) <span class="req">*</span></label>
+              <textarea id="add-description" name="description" rows="4" required placeholder="Built REST API endpoints with Flask.&#10;Deployed responsive UI on Vercel."></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="add-live-url">Live Project URL</label>
+                <input type="url" id="add-live-url" name="live_url" maxlength="500" placeholder="https://example.vercel.app">
+              </div>
+              <div class="form-group">
+                <label for="add-github-url">GitHub URL</label>
+                <input type="url" id="add-github-url" name="github_url" maxlength="500" placeholder="https://github.com/user/repo">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="add-image">Project Thumbnail (PNG, JPG, JPEG, WEBP &bull; max 5 MB)</label>
+              <input
+                type="file"
+                id="add-image"
+                name="image"
+                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                class="file-input js-image-preview-input"
+                data-preview-target="add-image-preview"
+              >
+              <div class="image-preview-box hidden" id="add-image-preview-wrap">
+                <img id="add-image-preview" src="" alt="New project thumbnail preview">
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Create Project</button>
+          </form>
+        </section>
+
+        <!-- Profile Photo Quick Setting -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2>Hero Profile Photo</h2>
+            <p>Update the portrait displayed in the Hero section.</p>
+          </div>
+
+          <div class="profile-preview-row">
+            <img
+              id="profile-photo-preview"
+              src="{{ url_for('static', filename=profile_image_path) }}"
+              alt="Current profile photo"
+              class="admin-profile-thumb"
+            >
+            <div class="profile-preview-meta">
+              <span class="badge-status">{{ 'Custom Photo Active' if has_custom_profile_photo else 'Default Avatar' }}</span>
+              <small>Recommended: square portrait (PNG, JPG, WEBP).</small>
+            </div>
+          </div>
+
+          <form action="{{ url_for('update_profile_photo') }}" method="POST" enctype="multipart/form-data" class="admin-form mt-sm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="upload">
+
+            <div class="form-group">
+              <label for="profile-photo-input">Choose New Photo</label>
+              <input
+                type="file"
+                id="profile-photo-input"
+                name="profile_photo"
+                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+                class="file-input js-image-preview-input"
+                data-preview-target="profile-photo-preview"
+                required
+              >
+            </div>
+
+            <div class="btn-group-row">
+              <button type="submit" class="btn btn-primary">Upload Photo</button>
+            </div>
+          </form>
+
+          {% if has_custom_profile_photo %}
+            <form action="{{ url_for('update_profile_photo') }}" method="POST" class="mt-xs">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="reset">
+              <button type="submit" class="btn btn-sm btn-secondary btn-full">Reset to Default Avatar</button>
+            </form>
+          {% endif %}
+        </section>
+      </div>
+
+      <!-- Right Column: Existing Projects & Visitor Messages -->
+      <div class="admin-main-col">
+        <section class="panel-card">
+          <div class="panel-header panel-header-flex">
+            <div>
+              <h2>Existing Projects ({{ projects|length }})</h2>
+              <p>Edit details, update Live/GitHub URLs, swap thumbnails, or remove entries.</p>
+            </div>
+          </div>
+
+          {% if projects %}
+            <div class="admin-projects-list">
+              {% for project in projects %}
+                <article class="admin-project-row">
+                  <img
+                    src="{{ url_for('static', filename=project.image_static_path) }}"
+                    alt="{{ project.title }} thumbnail"
+                    class="admin-project-thumb"
+                  >
+
+                  <div class="admin-project-info">
+                    <div class="admin-project-heading">
+                      <h3>{{ project.title }}</h3>
+                      {% if project.subtitle %}
+                        <span class="admin-project-role">{{ project.subtitle }}</span>
+                      {% endif %}
+                    </div>
+
+                    <div class="badge-list mt-xs">
+                      {% for tech in project.tech_list %}
+                        <span class="tech-badge tech-badge-sm">{{ tech }}</span>
+                      {% endfor %}
+                    </div>
+
+                    <div class="admin-project-links">
+                      {% if project.live_url %}
+                        <a href="{{ project.live_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">
+                          Live Demo &#8599;
+                        </a>
+                      {% else %}
+                        <span class="link-pill link-pill-muted">No Live URL</span>
+                      {% endif %}
+
+                      {% if project.github_url %}
+                        <a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="link-pill link-pill-active">
+                          GitHub &#8599;
+                        </a>
+                      {% else %}
+                        <span class="link-pill link-pill-muted">No GitHub URL</span>
+                      {% endif %}
+                    </div>
+                  </div>
+
+                  <div class="admin-project-actions">
+                    <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn btn-sm btn-secondary">
+                      Edit
+                    </a>
+                    <form
+                      action="{{ url_for('delete_project', project_id=project.id) }}"
+                      method="POST"
+                      class="inline-form js-delete-form"
+                      data-project-title="{{ project.title }}"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <p>No projects in database. Use the "Add New Project" form to create one.</p>
+            </div>
+          {% endif %}
+        </section>
+
+        <!-- Visitor Messages -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2>Visitor Messages ({{ messages|length }})</h2>
+            <p>Messages submitted via your portfolio contact form.</p>
+          </div>
+
+          {% if messages %}
+            <div class="messages-list">
+              {% for msg in messages %}
+                <article class="message-card">
+                  <div class="message-card-top">
+                    <div>
+                      <strong>{{ msg.name }}</strong>
+                      <span class="message-email">&lt;{{ msg.email }}&gt;</span>
+                      {% if msg.subject %}
+                        <div class="message-subject">{{ msg.subject }}</div>
+                      {% endif %}
+                    </div>
+                    <form action="{{ url_for('delete_message', message_id=msg.id) }}" method="POST" class="inline-form">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn-text-danger" title="Delete message">Delete</button>
+                    </form>
+                  </div>
+                  <p class="message-body">{{ msg.message }}</p>
+                  <span class="message-date">{{ msg.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="muted-note">No messages received yet.</p>
+          {% endif %}
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-content">
+        <h3 id="delete-modal-title">Delete Project?</h3>
+        <p id="delete-modal-message">Are you sure you want to delete this project? This action cannot be undone.</p>
+        <div class="modal-actions modal-actions-end">
+          <button type="button" class="btn btn-secondary" id="delete-cancel-btn">Cancel</button>
+          <button type="button" class="btn btn-danger" id="delete-confirm-btn">Yes, Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

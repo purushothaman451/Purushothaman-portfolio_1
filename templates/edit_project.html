@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Project — {{ project.title }} | {{ profile.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="admin-page">
+  <header class="site-header">
+    <nav class="container nav-bar" aria-label="Edit Project Navigation">
+      <a href="{{ url_for('admin_dashboard') }}" class="brand-logo">
+        <span class="brand-badge">{{ profile.initials }}</span>
+        <span class="brand-text">Edit Project</span>
+      </a>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle Light/Dark Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary">&larr; Back to Dashboard</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container edit-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash-alert flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss notification">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="panel-card edit-panel">
+      <div class="panel-header">
+        <span class="section-kicker">Project #{{ project.id }}</span>
+        <h1>Update "{{ project.title }}"</h1>
+        <p>Modify project details, Live/GitHub URLs, or upload a new thumbnail (existing thumbnail is preserved if left empty).</p>
+      </div>
+
+      <form
+        action="{{ url_for('edit_project', project_id=project.id) }}"
+        method="POST"
+        enctype="multipart/form-data"
+        class="admin-form js-validate-project-form"
+        novalidate
+      >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-title">Project Title <span class="req">*</span></label>
+            <input
+              type="text"
+              id="edit-title"
+              name="title"
+              required
+              maxlength="150"
+              value="{{ project.title }}"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="edit-subtitle">Role / Subtitle</label>
+            <input
+              type="text"
+              id="edit-subtitle"
+              name="subtitle"
+              maxlength="200"
+              value="{{ project.subtitle or '' }}"
+              placeholder="Optional role or timeline"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-tech">Tech Stack (comma-separated) <span class="req">*</span></label>
+          <input
+            type="text"
+            id="edit-tech"
+            name="tech_stack"
+            required
+            maxlength="300"
+            value="{{ project.tech_stack }}"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="edit-description">Description (one bullet point per line) <span class="req">*</span></label>
+          <textarea id="edit-description" name="description" rows="5" required>{{ project.description }}</textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="edit-live-url">Live Demo URL</label>
+            <input
+              type="url"
+              id="edit-live-url"
+              name="live_url"
+              maxlength="500"
+              value="{{ project.live_url or '' }}"
+              placeholder="https://your-demo-url.com"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="edit-github-url">GitHub Repository URL</label>
+            <input
+              type="url"
+              id="edit-github-url"
+              name="github_url"
+              maxlength="500"
+              value="{{ project.github_url or '' }}"
+              placeholder="https://github.com/username/repo"
+            >
+          </div>
+        </div>
+
+        <div class="edit-image-grid">
+          <div class="current-image-box">
+            <span class="field-caption">Current / Preview Thumbnail</span>
+            <img
+              id="edit-image-preview"
+              src="{{ url_for('static', filename=project.image_static_path) }}"
+              alt="{{ project.title }} current thumbnail"
+              class="edit-preview-img"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="edit-image">Replace Thumbnail (PNG, JPG, JPEG, WEBP &bull; max 5 MB)</label>
+            <input
+              type="file"
+              id="edit-image"
+              name="image"
+              accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+              class="file-input js-image-preview-input"
+              data-preview-target="edit-image-preview"
+            >
+            <p class="help-text">Leave blank to keep the existing thumbnail.</p>
+
+            {% if project.image_filename %}
+              <label class="checkbox-label mt-sm">
+                <input type="checkbox" name="remove_image">
+                <span>Remove current thumbnail and revert to default placeholder</span>
+              </label>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="form-actions-end">
+          <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

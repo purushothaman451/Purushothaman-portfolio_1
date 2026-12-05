@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Purushothaman K Avatar">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bgGrad)"/>
+  <g stroke="#38bdf8" stroke-opacity="0.16" stroke-width="1.5" fill="none">
+    <circle cx="200" cy="200" r="155"/>
+    <circle cx="200" cy="200" r="120" stroke-dasharray="8 6"/>
+    <path d="M40 90 H110 L140 120 M360 310 H290 L260 280"/>
+    <path d="M40 310 H100 L130 280 M360 90 H300 L270 120"/>
+  </g>
+  <circle cx="200" cy="160" r="56" fill="url(#accentGrad)" fill-opacity="0.22" stroke="url(#accentGrad)" stroke-width="3"/>
+  <path d="M112 315 C118 258, 155 232, 200 232 C245 232, 282 258, 288 315" fill="url(#accentGrad)" fill-opacity="0.18" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round"/>
+  <text x="200" y="176" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-size="44" font-weight="800" fill="#f8fafc">PK</text>
+  <rect x="118" y="336" width="164" height="30" rx="15" fill="#0b1020" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <text x="200" y="356" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600" fill="#38bdf8">AI &amp; FULL-STACK</text>
+</svg>
